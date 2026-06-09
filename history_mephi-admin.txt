@@ -1,0 +1,35 @@
+    1  echo "Hello from Student: M2551150" > /data/mephi-web/index.html
+    2  ls -l /data/mephi-web/index.html
+    3  sudo restorecon -v /data/mephi-web/index.html
+    4  sudo firewall-cmd --permanent --add-service=http
+    5  sudo firewall-cmd --reload
+    6  sudo firewall-cmd --list-all
+    7  sudo tee /etc/nginx/conf.d/mephi-web.conf << 'EOF'
+server {
+    listen 80 default_server;
+    listen [::]:80 default_server;
+    server_name _;
+    
+    root /data/mephi-web;
+    index index.html index.htm;
+    
+    location / {
+        try_files $uri $uri/ =404;
+    }
+    
+    # Логирование
+    access_log /var/log/nginx/mephi-access.log;
+    error_log /var/log/nginx/mephi-error.log;
+}
+EOF
+
+    8  sudo mv /etc/nginx/conf.d/default.conf /etc/nginx/conf.d/default.conf.bak 2>/dev/null || true
+    9  sudo mv /etc/nginx/default.d/welcome.conf /etc/nginx/default.d/welcome.conf.bak 2>/dev/null || true
+   10  sudo nginx -t
+   11  sudo systemctl reload nginx
+   12  sudo restorecon -Rv /data/mephi-web
+   13  ls -Z /data/mephi-web/index.html
+   14  curl http://localhost
+   15  curl http://192.168.10.100
+   16  wget -qO- http://192.168.10.100
+   17  history > ~/project_history.txt
